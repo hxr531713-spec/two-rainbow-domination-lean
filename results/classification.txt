@@ -1,0 +1,8 @@
+'R6.main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.phase_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.phase_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.weak_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.four_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.boundary' depends on axioms: [propext, Quot.sound]
+'R6.budget_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'R6.no_window' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,43 @@
+{
+  "columns": 13,
+  "n_range": [
+    6,
+    150
+  ],
+  "triples": [
+    "ABC",
+    "AGF",
+    "AHD",
+    "BCD",
+    "CDE",
+    "DEF",
+    "DHA",
+    "EDH",
+    "EFG",
+    "FED",
+    "FGA",
+    "FMA",
+    "GAB",
+    "GAH",
+    "GFE",
+    "GFM",
+    "HAG",
+    "HDE",
+    "IJK",
+    "ILI",
+    "JKI",
+    "KIJ",
+    "KIL",
+    "LIJ",
+    "MAG"
+  ],
+  "strict_unions": {
+    "ABC": "122120",
+    "BCD": "102122",
+    "CDE": "112110",
+    "FMA": "220220",
+    "GAB": "101121",
+    "GFM": "331111",
+    "MAG": "331111"
+  }
+}

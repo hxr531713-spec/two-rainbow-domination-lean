@@ -1,0 +1,4 @@
+lake env leanchecker --fresh --verbose FormalProof
+Exit code 0
+Modules in the submitted proof
+replaying FormalProof with --fresh

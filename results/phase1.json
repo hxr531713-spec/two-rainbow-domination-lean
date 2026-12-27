@@ -1,0 +1,22 @@
+{
+  "normal_edges": 144,
+  "reachable_end_residues": {
+    "0": 240
+  },
+  "starts": 2328,
+  "three_step_walks": 24,
+  "upper_table": {
+    "ABC": "-33--3",
+    "AHD": "-33-33",
+    "BCD": "-3--33",
+    "CDE": "33-33-",
+    "DEF": "3-33-3",
+    "EFG": "-33-33",
+    "FGA": "33-33-",
+    "GAB": "3-33-3",
+    "GAH": "3-33-3",
+    "HDE": "33-33-"
+  },
+  "weight2": 66,
+  "weight3": 220
+}
