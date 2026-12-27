@@ -1,0 +1,573 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,pdfauthor={},pdftitle={Two-rainbow domination on tori of width six}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tor}{C_6\square C_n}
+\newcommand{\rain}{\gamma_{r2}}
+\newcommand{\ital}{\gamma_I}
+\newcommand{\zz}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title{Two-rainbow domination on tori of width six}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+For every $n\ge6$ we determine the minimum weight of a two-rainbow
+dominating function on $\tor$. The excess over $2n$ is zero if $3\mid n$,
+four if $n\equiv4\pmod6$, and two otherwise. In both residue
+classes left open by the bounds of Brezovnik, Rupnik Poklukar
+and \v{Z}erovnik, the upper bound is attained.
+We first prove a lower bound using only the sizes of the colour sets.
+It gives the exact Italian domination number and leaves a gap of two
+for the rainbow problem when $n\equiv4\pmod6$. In this case a small
+excess forces two consecutive columns with complementary colours on
+shifted antipodal pairs. Counting one specified colour at each of two
+vertices per column along diagonals gives a boundary term of four.
+The proof uses no exhaustive search. The main results are also
+formalized in Lean~4.
+\end{abstract}
+
+\section{The result and its context}
+
+For a finite simple graph $G$, a \emph{two-rainbow dominating function}
+is a map $f:V(G)\to 2^{\{1,2\}}$ such that
+\[
+ f(v)=\varnothing\quad\Longrightarrow\quad
+ \bigcup_{z\in N(v)} f(z)=\{1,2\}.
+\]
+Its weight is $\sum_{v\in V(G)} |f(v)|$, and the least such weight is
+$\rain(G)$. An \emph{Italian dominating function} is a map
+$u:V(G)\to\{0,1,2\}$ with $\sum_{z\in N(v)}u(z)\ge2$ whenever $u(v)=0$.
+The minimum of $\sum_v u(v)$ is denoted by $\ital(G)$. Taking
+$u(v)=|f(v)|$ gives $\ital(G)\le\rain(G)$.
+
+Write $T_n=\tor$ for the Cartesian product of two cycles. Its vertices
+are $(r,i)\in\zz_6\times\zz_n$ and the four neighbours are
+$(r\pm1,i)$ and $(r,i\pm1)$. We call $r$ the row and $i$ the column.
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge6$,
+\[
+ \rain(T_n)=
+ \begin{cases}
+ 2n & n\equiv0,3\pmod6,\\
+ 2n+2 & n\equiv1,2,5\pmod6,\\
+ 2n+4 & n\equiv4\pmod6.
+ \end{cases}
+\]
+In particular, $\rain(T_{6k+1})=12k+4$ and
+$\rain(T_{6k+4})=12k+12$ for every $k\ge1$.
+\end{theorem}
+
+The restriction on $k$ matters. In the column notation of
+Section~\ref{sec:upper}, the cyclic word
+\(\mathtt{100010}\ \mathtt{003002}\ \mathtt{001003}\ \mathtt{020200}\)
+on $T_4$ is legal and has weight $10$, less than $2\cdot4+4$.
+
+\begin{theorem}\label{thm:italian}
+For $n\ge6$, both $\ital(T_n)$ and the ordinary two-domination number
+$\gamma_2(T_n)$ equal $2n$ if $3\mid n$ and $2n+2$ otherwise.
+Consequently $\rain(T_n)-\ital(T_n)$ is two for $n\equiv4\pmod6$
+and zero for every other residue class.
+\end{theorem}
+
+Here $\gamma_2$ requires that every vertex outside a selected set have
+two distinct neighbours in the set. This is the restriction of Italian
+domination to labels $0,1$. Shaheen~\cite[Theorem~3.6]{Shaheen}
+obtained the stated formula for $\gamma_2(T_n)$, using column counts
+and the structure of consecutive columns. His lower bound alone does
+not exclude assigning two units to a single vertex. Gao, Wang, Liu and
+Yang~\cite[Lemma~1 and Theorems~3--4]{Gao} give the upper bound in
+Theorem~\ref{thm:italian} and equality for $3\mid n$. They also discuss
+equality between Italian and two-rainbow domination.
+
+For the rainbow problem, St\k{e}pie\'n, Szymaszkiewicz and
+Zwierzchowski~\cite[Theorem~3]{Stepien} characterized the products of
+cycles attaining the order divided by three. At width six this occurs
+exactly when $3\mid n$. Applying \cite[Theorem~1.1]{BRZ} with cycle
+lengths $(n,6)$ gives the exact value also for $n\equiv2\pmod3$ and
+bounds $2n+1$ and $2n+4$ for $n\equiv1\pmod3$. The first upper bound
+in \cite[Theorem~1.2]{BRZ} with lengths $(6,n)$ improves the latter
+upper bound to $2n+2$ when $n\equiv1\pmod6$. Thus the two lower bounds
+to establish beyond these results are
+\[
+ \rain(T_n)\ge2n+2\quad(n\equiv1\pmod6),\qquad
+ \rain(T_n)\ge2n+4\quad(n\equiv4\pmod6).
+\]
+We give a self-contained proof of both theorems.
+
+The prism interpretation of Bre\v{s}ar, Henning and
+Rall~\cite{BHR} identifies $\rain(G)$ with the ordinary domination
+number $\gamma(G\square K_2)$. Indeed select $(v,c)$ exactly when
+$c\in f(v)$. Each nonempty fibre then dominates both its vertices.
+An empty fibre needs a neighbour of each of the two colours. The
+correspondence is reversible and preserves weight. Hence
+Theorem~\ref{thm:main} also determines $\gamma(T_n\square K_2)$.
+
+\section{A lower bound from the weights alone}\label{sec:weak}
+
+Let $u_i(r)$ be the value at $(r,i)$ of an Italian dominating function.
+The argument applies in particular to the sizes of the colour sets
+of a two-rainbow dominating function. Write $s_i=\sum_r u_i(r)$,
+$W=\sum_i s_i$ and $e=W-2n$. Call a column \emph{normal} if $s_i=2$.
+At every vertex we have
+\begin{equation}\label{eq:point}
+ E_i(r):=2u_i(r)+u_i(r-1)+u_i(r+1)+u_{i-1}(r)+u_{i+1}(r)\ge2.
+\end{equation}
+At a positive vertex the first term suffices. At a zero vertex this is
+the Italian condition. Summing over a column, as in the counting
+argument of \cite[Lemma~3.3]{BRZ}, gives the nonnegative slack
+\begin{equation}\label{eq:slack}
+ \Delta_i=\sum_r(E_i(r)-2)=s_{i-1}+4s_i+s_{i+1}-12,
+ \qquad \sum_i\Delta_i=6e.
+\end{equation}
+In particular $e\ge0$. The two slacks adjacent to a column satisfy
+\begin{align}
+ \Delta_{i-1}+\Delta_{i+1}
+ &=s_{i-2}+s_{i+2}+4(s_{i-1}+s_{i+1})+2s_i-24 \notag\\
+ &\ge 4(12-4s_i)+2s_i-24=24-14s_i .
+ \label{eq:near}
+\end{align}
+Here we used $\Delta_i\ge0$ and the nonnegativity of all entries.
+Whenever three consecutive columns are normal, the middle one has
+zero slack, so equality holds in \eqref{eq:point} at each of its six
+vertices.
+
+\begin{lemma}\label{lem:five}
+The middle of five consecutive normal columns has a unit in each of
+two opposite rows and zeros elsewhere.
+\end{lemma}
+\begin{proof}
+Write the five column vectors as $a,b,c,d,h$ and set
+$(Kx)(r)=2x(r)+x(r-1)+x(r+1)$. With $\ind$ the all-ones vector,
+the preceding equalities read
+\[
+ a+Kb+c=b+Kc+d=c+Kd+h=2\ind.
+\]
+Adding the first and third expressions and eliminating $b+d$ by the
+second yields $a+h=(K^2-2I)c-4\ind$, since $K\ind=4\ind$.
+For $S_r=c(r-1)+c(r)+c(r+1)$ we obtain
+\[
+ 0\le a(r)+h(r)=4S_r+c(r-2)+c(r+2)-4=3S_r-c(r+3)-2,
+\]
+where the last equality uses $\sum_r c(r)=2$. Thus $S_r\ge1$ by
+integrality. Since $S_r+S_{r+3}=2$, every $S_r$ is one.
+Subtracting consecutive equalities gives $c(r)=c(r+3)$, as required.
+\end{proof}
+
+\begin{proposition}\label{prop:weak}
+If $n\ge6$ and $3\nmid n$, every Italian dominating function on
+$T_n$ has weight at least $2n+2$.
+\end{proposition}
+\begin{proof}
+Suppose $e\le1$. By \eqref{eq:near} and $\sum_i\Delta_i\le6$ we
+have $s_i\ge2$ for every $i$. Rotating the columns if necessary,
+we may take $s_0\le3$ and $s_1=\cdots=s_{n-1}=2$.
+
+For $r\in\{0,1,2\}$ put $y_i(r)=u_i(r)+u_i(r+3)$. Adding
+\eqref{eq:point} over these two rows gives
+\[
+ y_{i-1}(r)+y_i(r)+y_{i+1}(r)+s_i\ge4.
+\]
+If $s_i=2$, this implies
+\begin{equation}\label{eq:pair}
+ 2\le y_{i-1}(r)+y_i(r)+y_{i+1}(r)
+      \le s_{i-1}+s_{i+1}-2.
+\end{equation}
+For the upper bound subtract the lower bounds for the other two
+row pairs from $s_{i-1}+s_i+s_{i+1}$.
+
+Apply Lemma~\ref{lem:five} to columns $1$ through $5$. Fix a row
+pair with $y_3(r)=2$ and suppress $r$. For $2\le i\le n-2$ the two
+bounds in \eqref{eq:pair} coincide. Thus $y_1=y_2=0$ and subtraction
+gives $y_{j+3}=y_j$ for $1\le j\le n-4$. On $1,\ldots,n-1$ we have
+$y_j=2$ exactly at multiples of three and $y_j=0$ elsewhere.
+The lower bound at $i=1$ gives $y_0\ge2$. Exactly one of $n-2,n-1$
+is divisible by three. The upper bound at $i=n-1$ now gives
+\[
+ 4\le y_{n-2}+y_{n-1}+y_0\le s_0\le3,
+\]
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of the numerical assertions in Theorem~\ref{thm:italian}]
+Since $\ital\le\gamma_2$, it suffices to match the lower bounds
+\eqref{eq:slack} and Proposition~\ref{prop:weak} with binary columns.
+Let $X,Y,Z$ be the indicators of the row pairs $\{0,3\}$, $\{1,4\}$,
+$\{2,5\}$, respectively. Use the following cyclic words, with
+addition of disjoint columns taken entrywise.
+\[
+\begin{array}{c|ccc}
+n & 3t & 3t+1 & 3t+2\\ \hline
+\text{word} &(XYZ)^t &(XYZ)^t(X+Z)&(XYZ)^t X(Y+Z)
+\end{array}
+\]
+In a column with one pair, every zero has one positive vertical
+neighbour. The two adjacent columns together contain both remaining
+pairs, including at the joins. In a column with two pairs every zero
+has two positive vertical neighbours. This proves two-domination.
+Each single pair costs two units and the extra pair, when present,
+costs two more.
+\end{proof}
+
+\section{A colour-sensitive lower bound}\label{sec:colour}
+
+Now let $f$ be a two-rainbow dominating function and write
+$f_i(r)=f(r,i)$ and $u_i(r)=|f_i(r)|$. For a colour $c$ let $\bar c$
+denote the other colour. Say that two successive columns are
+\emph{matched} if the first has two singleton labels in opposite
+rows, and the second is obtained by shifting both labels by one
+row in the same direction and exchanging the colours. All other
+entries in the two columns are empty.
+
+\subsection{Counting along two diagonals}
+
+\begin{lemma}\label{lem:diagonal}
+If $n\equiv4\pmod6$ and there is a matched pair, then $W\ge2n+4$.
+\end{lemma}
+\begin{proof}
+After a cyclic shift of the columns, a rotation of the rows and,
+if necessary, a reflection of the rows, column $0$ has colours
+$p,q$ in rows $0,3$, and column $1$ has $\bar p,\bar q$ in rows
+$1,4$. We allow $p=q$. Extend $f_i$ periodically in $i$ to all
+integer columns.
+
+Set $(p_i,q_i)=(\bar p,\bar q)$ for even $i$ and $(p,q)$ for odd $i$.
+For a column $U$ of colour sets put
+\[
+ L_i(U)=\ind_{\{p_i\in U(i+1)\}}+\ind_{\{q_i\in U(i+4)\}},
+\]
+with rows read modulo six. The functionals $L_i$ have period six even
+though the columns have period $n$.
+
+For any vertex $v$ and any specified colour $c$,
+\[
+ |f(v)|+\sum_{z\in N(v)}\ind_{\{c\in f(z)\}}\ge1.
+\]
+Apply this at rows $i+1$ and $i+4$ of column $i$, specifying
+$p_i$ and $q_i$, respectively. The horizontal contributions are
+$L_i(f_{i-1})+L_i(f_{i+1})$. The four vertical neighbours occupy
+the other four rows. At each such neighbour the specified indicator
+and its complementary indicator add to the size of the label, even
+when it contains both colours. The two complementary indicators in
+rows $i,i+3$ sum to $L_{i-1}(f_i)$ and those in rows $i+2,i+5$
+sum to $L_{i+1}(f_i)$. Hence
+\[
+ s_i+L_i(f_{i-1})+L_i(f_{i+1})
+ \ge 2+L_{i-1}(f_i)+L_{i+1}(f_i).
+\]
+Define $\Phi_i=L_i(f_{i-1})-L_{i-1}(f_i)$. Rearranging and summing
+$s_i\ge2+\Phi_{i+1}-\Phi_i$ for $i=1,\ldots,n$ gives
+\begin{equation}\label{eq:boundary}
+ W\ge 2n+\Phi_{n+1}-\Phi_1.
+\end{equation}
+The sampled rows and the two colours at the ends of this sum are
+\[
+\begin{array}{c|c|c|c}
+\text{term}&\text{rows}&\text{colours}&\text{value}\\ \hline
+ L_1(f_0)&2,5&p,q&0\\
+ L_0(f_1)&1,4&\bar p,\bar q&2\\
+ L_{n+1}(f_n)&0,3&p,q&2\\
+ L_n(f_{n+1})&5,2&\bar p,\bar q&0
+\end{array}
+\]
+Indeed $f_n=f_0$, $f_{n+1}=f_1$, and $n$ is even with $n+2\equiv0\pmod6$.
+Thus $\Phi_1=-2$ and $\Phi_{n+1}=2$. Substitution in
+\eqref{eq:boundary} proves the bound.
+\end{proof}
+
+\subsection{Forcing a matched pair}
+
+\begin{lemma}\label{lem:thin}
+Let $n\ge10$ and $e\le3$. If any column has weight less than two,
+there are at least five consecutive normal columns.
+\end{lemma}
+\begin{proof}
+The total slack is at most $18$. By \eqref{eq:near} no column has
+weight zero, and the two neighbours of each column of weight one
+have combined slack at least $10$. Call a column of weight one
+\emph{thin}. The two sets of neighbouring indices for any two thin
+columns intersect, since otherwise the total slack would be at least
+$20$. Distinct thin columns must therefore be at cyclic distance two.
+There are at most two of them, since the two indices at distance two
+from a fixed index are at distance four from one another for $n\ge10$.
+
+Put $x_i=s_i-2$. If the only thin column is at $0$, then
+$x_{-1}+x_1\ge4$ by $\Delta_0\ge0$. The sum of all positive $x_i$
+is at most $e+1\le4$, so every column outside $-1,0,1$ is normal.
+
+If there are two thin columns, take them at $0$ and $2$. The positive
+$x_i$ sum to at most five, while
+\[
+ x_{-1}+x_1\ge4,\qquad x_1+x_3\ge4.
+\]
+If a positive term occurs outside $-1,1,3$, these three terms sum
+to at most four. The two inequalities then force $x_1=4$ and
+$x_{-1}=x_3=0$. But $\Delta_{-1},\Delta_3\ge0$ now require
+$x_{-2},x_4\ge1$, giving at least six positive units. It follows
+that all columns outside $-1,0,1,2,3$ are normal. In both cases
+there is a run of at least $n-5\ge5$ normal columns.
+\end{proof}
+
+\begin{lemma}\label{lem:triple}
+Suppose three consecutive columns $a,b,c$ are normal and each
+column immediately outside this triple has weight at most three.
+Then $b$ has opposite singleton labels. Either $b,c$ are matched,
+or, up to row symmetries and interchanging the ends, the supports are
+\begin{equation}\label{eq:split}
+ \operatorname{supp}(a)=\{1,5\},\qquad
+ \operatorname{supp}(b)=\{0,3\},\qquad
+ \operatorname{supp}(c)=\{2,4\}.
+\end{equation}
+In the latter case both columns immediately outside the triple have
+weight three.
+\end{lemma}
+\begin{proof}
+The slack of $b$ is zero and the slacks of $a,c$ are at most one.
+In any of these columns a double label would contribute at least
+two to the slack at its own vertex. Two adjacent singletons would
+contribute at least one each. Thus each of $a,b,c$ consists of two
+nonadjacent singletons.
+
+If $b$ has its labels at distance two, rotate or reflect the rows to
+put them at $0,2$. Equality in \eqref{eq:point} for $b$ forces the
+combined row weights of $a,c$ to be $(0,0,0,1,2,1)$. Both must use
+row $4$ and each must also use one of its neighbours, a contradiction.
+
+Take the support of $b$ to be $\{0,3\}$. Again by equality, $a,c$
+partition $\{1,2,4,5\}$ into two pairs. Excluding adjacent pairs
+leaves only the partition into opposite pairs and the one in
+\eqref{eq:split}. In the former partition, at every occupied row
+of $c$ the corresponding empty vertex of $b$ sees exactly two
+singletons, one vertically and the other in $c$. Their colours
+must differ. The two occupied rows of $c$ are a common shift by
+$+1$ or $-1$ of the occupied rows of $b$, proving the match.
+In \eqref{eq:split}, the vertex at row $0$ of $a$ receives three
+units from its two vertical neighbours and $b$. The same holds at
+row $3$ of $c$. Both slacks are at least one, so
+\eqref{eq:slack} forces both outside weights to be three.
+\end{proof}
+
+\begin{proposition}\label{prop:matched}
+If $n\ge10$ and $W\le2n+3$, there is a matched pair.
+\end{proposition}
+\begin{proof}
+First, any four consecutive normal columns having an outside
+neighbour of weight at most three contain a matched pair. Choose
+the three closest to this neighbour in the run of four. The two
+outside weights of the triple are at most three and one of them
+is two. Lemma~\ref{lem:triple} applies and rules out
+\eqref{eq:split}.
+
+If there is a thin column, Lemma~\ref{lem:thin} gives five consecutive
+normal columns. Their first four have the fifth as an outside neighbour.
+If every weight is at least two and some weight is at least four, at
+most one other column is abnormal, since $e\le3$. The four columns on
+each side of this heavy column form two disjoint intervals. At least
+one interval consists entirely of normal columns, and its outer
+neighbour away from the heavy column has weight at most three.
+This proves the assertion in both cases.
+
+It remains to consider $2\le s_i\le3$ for every $i$. The average of
+$x_{i-1}+x_i+x_{i+1}$, where $x_i=s_i-2$, is $3e/n\le9/n<1$.
+Some such sum is zero, so we have three consecutive normal columns.
+If there is no matched pair, Lemma~\ref{lem:triple} gives
+\eqref{eq:split}. On the side of $a$, let the next three columns,
+in order away from $a$, be $m,y,z$. At rows $2,3,4$ of $a$, the
+two vertical neighbours together with the neighbour in $b$ supply
+exactly one unit per row. Hence $m$ must have a unit at each of
+$2,3,4$. Its weight is at most three, so these are all its labels.
+At row $0$ of $m$, both vertical neighbours and the neighbour in $a$
+are empty. The label at row $0$ of $y$ must therefore contain both
+colours. If $y$ has weight two then its slack is at least two,
+so $s_m+4s_y+s_z-12\ge2$ implies $s_z\ge3$. If $y$ has weight
+three then $m$ and $y$ already contribute two excess units.
+In either case $m,y,z$ contribute at least two in total.
+
+The same argument on the side of $c$ follows on adding three to all
+row indices and reversing the order of the columns. With $b$ at
+column zero the two sets of three indices are $-4,-3,-2$ and $2,3,4$.
+They are disjoint for $n\ge10$, and every other excess is nonnegative.
+This contradicts $e\le3$.
+\end{proof}
+
+\begin{corollary}\label{cor:four}
+If $n\ge6$ and $n\equiv4\pmod6$, then $\rain(T_n)\ge2n+4$.
+\end{corollary}
+\begin{proof}
+Here $n\ge10$. A function of weight at most $2n+3$ would have a
+matched pair by Proposition~\ref{prop:matched}, contradicting
+Lemma~\ref{lem:diagonal}.
+\end{proof}
+
+\section{Explicit colourings}\label{sec:upper}
+
+Encode $\varnothing,\{1\},\{2\},\{1,2\}$ by $0,1,2,3$, respectively,
+and read a column from row $0$ to row $5$. For a column $U$ write
+$D(U)$ for the colours still required horizontally, row by row. Its
+entry at $r$ is empty if $U(r)$ is nonempty, and otherwise equals
+$\{1,2\}\setminus(U(r-1)\cup U(r+1))$. The middle of a triple
+$XUY$ is legal exactly when $D(U)\subseteq X\cup Y$ entrywise.
+Table~\ref{tab:columns} records the data for our constructions.
+
+\begin{table}[ht]
+\centering
+\caption{Column labels, required horizontal colours and weights.}
+\label{tab:columns}
+\begin{tabular}{@{}cccc@{\qquad\qquad}cccc@{}}
+\toprule
+$U$ & labels & $D(U)$ & weight & $U$ & labels & $D(U)$ & weight\\
+\midrule
+$A$ & \texttt{020020} & \texttt{101101} & 2 & $H$ & \texttt{100100} & \texttt{022022} & 2\\
+$B$ & \texttt{100120} & \texttt{022000} & 3 & $I$ & \texttt{200100} & \texttt{012021} & 2\\
+$C$ & \texttt{102100} & \texttt{000022} & 3 & $J$ & \texttt{010020} & \texttt{202101} & 2\\
+$D$ & \texttt{002002} & \texttt{110110} & 2 & $K$ & \texttt{002001} & \texttt{210120} & 2\\
+$E$ & \texttt{010010} & \texttt{202202} & 2 & $L$ & \texttt{012021} & \texttt{200100} & 4\\
+$F$ & \texttt{200200} & \texttt{011011} & 2 & $M$ & \texttt{330110} & \texttt{000000} & 6\\
+$G$ & \texttt{001001} & \texttt{220220} & 2 & & & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Use the following words cyclically, with exponent zero denoting an
+empty block.
+\begin{equation}\label{eq:words}
+\begin{array}{ccl}
+ n&\text{word}&\text{weight}\\ \hline
+ 3t,\ t\ge2 &(IJK)^t & 2n\\
+ 3t+2,\ t\ge2 &(IJK)^t IL &2n+2\\
+ 7+6t,\ t\ge0 &ABCDE(FGAHDE)^t FG &2n+2\\
+ 6k+4,\ k\ge1 &(AGFEDH)^k AGFM &2n+4
+\end{array}
+\end{equation}
+The weights follow immediately from Table~\ref{tab:columns}. For
+completeness, the lists below give the possible triples in each
+row of \eqref{eq:words}, including both cyclic joins.
+\[
+\begin{array}{cl}
+ 3t & IJK,\ JKI,\ KIJ\\
+ 3t+2 & IJK,\ JKI,\ KIJ,\ KIL,\ ILI,\ LIJ\\
+ 7+6t & GAB,\ ABC,\ BCD,\ CDE,\ DEF,\ EFG,\ FGA,\ GAH,\ AHD,\ HDE\\
+ 6k+4 & AGF,\ GFE,\ FED,\ EDH,\ DHA,\ HAG,\ GFM,\ FMA,\ MAG
+\end{array}
+\]
+Indeed a triple in a repeated block is internal or crosses from its
+last two letters to its first two. For $7+6t$ with $t=0$ the last
+three triples in its list are absent. With $t\ge1$ the block begins
+with the same $FG$ as the suffix and ends with the same $DE$ as
+the prefix, so these three are the only additions.
+
+By direct union of the two outside columns, $X\cup Y=D(U)$ in every
+listed triple $XUY$ except the following, where the entrywise
+inclusion is strict in at least one row.
+\[
+\begin{array}{c|ccccccc}
+ XUY & ABC & BCD & CDE & GAB & GFM & FMA & MAG\\ \hline
+ X\cup Y &\mathtt{122120}&\mathtt{102122}&\mathtt{112110}&
+ \mathtt{101121}&\mathtt{331111}&\mathtt{220220}&\mathtt{331111}
+\end{array}
+\]
+Comparison with the middle columns in Table~\ref{tab:columns} proves
+the required inclusion in all seven cases. This verifies the
+colourings for every permitted exponent.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and the comparison in Theorem~\ref{thm:italian}]
+The universal bound $W\ge2n$ follows from \eqref{eq:slack}. When
+$3\nmid n$, Proposition~\ref{prop:weak} raises it to $2n+2$.
+Corollary~\ref{cor:four} raises it further to $2n+4$ when
+$n\equiv4\pmod6$. Each bound is attained in \eqref{eq:words}.
+Subtracting the Italian domination number gives the asserted
+difference.
+\end{proof}
+
+\section*{Verification and reproducibility}
+
+The lower bounds above apply to arbitrary lengths. Finite searches
+served to find and test patterns. For instance, the minimum weights
+for $n=10,16,22$ are $24,36,48$. These values can be checked by
+\texttt{scripts/exact\_small.py} in the accompanying source package.
+Its state is the last two columns of a word with a fixed first pair.
+A state $(X,U)$ can be extended by $Y$ precisely when
+$D(U)\subseteq X\cup Y$. The two remaining cyclic tests check the last
+and first columns. The search includes columns of weight one. To
+see that its list of weight patterns suffices, fix $0\le e\le3$.
+Equation~\eqref{eq:near} rules out a zero column. If $N$ columns
+are thin, the positive excesses sum to $e+N$. Each thin column
+needs four units of excess in its neighbours, and each positive unit
+can be counted at most twice. Thus $4N\le2(e+N)$, or $N\le e$.
+The program tries these thin positions, distributes the positive
+units subject to \eqref{eq:slack}, and identifies patterns under
+rotations and reflections. No search output is assumed in the proofs.
+
+The accompanying Lean~4.36.0 development represents each colour set
+by two membership indicators. It proves both the universal lower
+bound and the existence of a minimizer. In \texttt{Finite.lean} the
+vertex set is $\mathrm{Fin}\,6\times\mathrm{Fin}\,n$. We prove that
+periodic lifting preserves both the four-neighbour condition and
+the weight. The main declarations are listed below.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Periodic sequence of columns & \texttt{R6.main\_theorem}\\
+Finite torus & \texttt{R6.torus\_classification}\\
+Integer labels with caps one and two & \texttt{R6.italian\_and\_two\_domination}\\
+Ordinary domination of the prism & \texttt{R6.prism\_classification}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proofs use the Lean standard library. Their axiom reports list
+only propositional extensionality, classical choice and quotient
+soundness, or subsets of these. Neither a numerical solver nor
+native evaluation is part of the proof. The package includes a
+replay command and the separate experiment scripts.
+
+\paragraph{Preparation of this draft.}
+The project brief supplied the target family, the initial finite-state
+approach and the construction for $n=7+6t$. OpenAI Codex assisted
+with the literature search, combinatorial arguments, discovery of
+further constructions, Lean formalization, verification and drafting.
+
+\begin{thebibliography}{9}
+\bibitem{BHR}
+B.~Bre\v{s}ar, M.~A.~Henning and D.~F.~Rall,
+Rainbow domination in graphs,
+\emph{Taiwanese J. Math.} \textbf{12} (2008), 213--225.
+\doi{10.11650/twjm/1500602498}.
+
+\bibitem{BRZ}
+S.~Brezovnik, D.~Rupnik Poklukar and J.~\v{Z}erovnik,
+The 2-rainbow domination number of Cartesian product of cycles,
+\emph{Ars Math. Contemp.} \textbf{25} (2025), no.~3, article P3.04.
+\doi{10.26493/1855-3974.3168.74d}.
+
+\bibitem{Gao}
+H.~Gao, P.~Wang, E.~Liu and Y.~Yang,
+More results on Italian domination in $C_n\square C_m$,
+\emph{Mathematics} \textbf{8} (2020), no.~4, article 465.
+\doi{10.3390/math8040465}.
+
+\bibitem{Shaheen}
+R.~Shaheen,
+\href{https://www.pphmj.com/abstract/7631.htm}{On the 2-domination
+number of Cartesian product of two cycles},
+\emph{Adv. Appl. Discrete Math.} \textbf{12} (2013), no.~1, 83--108.
+
+\bibitem{Stepien}
+Z.~St\k{e}pie\'n, L.~Szymaszkiewicz and M.~Zwierzchowski,
+The Cartesian product of cycles with small 2-rainbow domination number,
+\emph{J. Comb. Optim.} \textbf{30} (2015), 668--674.
+\doi{10.1007/s10878-013-9658-0}.
+\end{thebibliography}
+\end{document}
